@@ -54,6 +54,7 @@ directly instead of using the downloadable app above.
 - Python 3.11+
 - Webcam access
 - macOS, Windows, or Linux with a working OpenCV camera backend
+- `opencv-contrib-python`, required for `cv2.face.LBPHFaceRecognizer_create`
 
 ### Installation
 
@@ -69,6 +70,12 @@ On Windows, activate the environment with:
 .venv\Scripts\activate
 ```
 
+For model evaluation and confusion matrix plotting, install the optional evaluation dependencies:
+
+```bash
+pip install scikit-learn matplotlib seaborn
+```
+
 ### Run
 
 ```bash
@@ -82,16 +89,43 @@ python main.py
 3. Click `Train Model`.
 4. Click `Track & Mark Attendance` to recognize a student and save attendance.
 
+## Model Evaluation
+
+Use `tools/evaluate_model.py` to capture labeled test images and evaluate the trained LBPH model.
+
+Capture 50 test images for label `1` (saved to `TestingImage/` by default, or pass `--test_dir` to use another folder):
+
+```bash
+python tools/evaluate_model.py --capture_label 1
+```
+
+Evaluate on the test folder:
+
+```bash
+python tools/evaluate_model.py --test_dir TestingImage --verbose --plot_matrix
+```
+
+Useful flags:
+
+- `--test_dir` — folder containing `prefix.<ID>.<n>.jpg` images (default: `TestingImage`).
+- `--threshold` — LBPH confidence threshold; lower is stricter (default: `55`).
+- `--preprocessed` — skip Haar face detection and CLAHE/blur for pre-cropped face images (200x200 images are already auto-detected as preprocessed).
+- `--verbose` — print per-file predictions and confidence scores.
+- `--plot_matrix` — show the confusion matrix heatmap (requires `matplotlib` and `seaborn`).
+- `--capture_label` — open the webcam and capture 50 test samples into `--test_dir`.
+- `--capture_prefix` — filename prefix for captured images (default: `camera`).
+
 ## Generated Files
 
 The app creates these runtime files locally:
 
-- `TrainingImage/` stores captured face images.
+- `TrainingImage/` stores captured training face images.
+- `TestingImage/` stores captured labeled test images (created by `tools/evaluate_model.py`).
 - `TrainingImageLabel/Trainner.yml` stores the trained OpenCV model.
 - `StudentDetails/StudentDetails.csv` stores registered student data.
 - `Attendance/Attendance_YYYY-MM-DD.csv` stores attendance logs.
 
-These files are ignored by Git because they can contain personal data and generated model output.
+By default, runtime files under `Attendance/`, `StudentDetails/`, `TrainingImage/`, `TrainingImageLabel/`, and `TestingImage/` are ignored by Git because they can contain personal data and generated model output.
 
 ## Notes
 
